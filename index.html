@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CZA OF REM — The Comic Book Portfolio</title>
+<meta name="description" content="CZA OF REM — Music Executive, Full stack Developer, AI Engineer, Creative Director, Music Composer. A comic-book portfolio: scroll to turn the page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0b0a'/%3E%3Ctext x='16' y='25' font-family='Impact,sans-serif' font-size='26' text-anchor='middle' fill='%23e02b20'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<style>
+
+:root{
+  --paper:#f3e9d2;
+  --ink:#0d0b0a;
+  --red:#e02b20;
+  --yellow:#ffcf33;
+  --teal:#0e6b5a;
+  --cream:#fff8e7;
+  --vh:100vh;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth;overflow-x:clip;overflow-y:auto}
+html,body{background:#080706;color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+
+/* ================= book / page turn ================= */
+.book{perspective:2200px;perspective-origin:50% 45%}
+.wrap{height:var(--vh);scroll-snap-align:start;position:relative;overflow-x:clip}
+.page{position:sticky;top:0;height:var(--vh);overflow:hidden;transform-origin:50% 50%;
+  will-change:transform;background:#0b0a09;border-bottom:4px solid #000}
+.page .bg{position:absolute;inset:-2%;background-image:var(--bg);background-size:cover;
+  background-position:var(--pos,50% 50%);background-repeat:no-repeat;
+  transform:scale(var(--k,1.06));will-change:transform}
+.page .scrim{position:absolute;inset:0;pointer-events:none;
+  background:var(--scrim,linear-gradient(180deg,rgba(8,7,6,.88) 0%,rgba(8,7,6,.30) 34%,rgba(8,7,6,.18) 58%,rgba(8,7,6,.90) 100%))}
+.page .frame{position:absolute;inset:clamp(8px,1.1vw,16px);border:4px solid var(--frame,rgba(255,248,231,.92));
+  z-index:30;pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+.page .frame::before,.page .frame::after{content:"";position:absolute;width:14px;height:14px;background:var(--frame,rgba(255,248,231,.92))}
+.page .frame::before{left:-4px;top:-4px}
+.page .frame::after{right:-4px;bottom:-4px}
+.page.light{--frame:#12100e}
+.page.light .frame{box-shadow:0 0 0 2px rgba(255,248,231,.5)}
+.pnum{position:absolute;right:clamp(18px,2.4vw,40px);bottom:clamp(14px,1.8vw,26px);z-index:35;
+  font-family:"Anton",Impact,sans-serif;font-size:clamp(12px,1vw,17px);letter-spacing:.1em;
+  background:var(--ink);color:var(--paper);padding:3px 10px;border:2px solid rgba(255,248,231,.5)}
+.sheet{position:absolute;inset:0;z-index:20;padding:clamp(20px,3vw,54px);
+  display:flex;flex-direction:column;overflow:hidden}
+
+/* ================= type ================= */
+.t3d{font-family:"Anton",Impact,sans-serif;font-weight:400;line-height:.84;letter-spacing:-.015em;
+  color:var(--yellow);
+  text-shadow:
+    .01em .01em 0 var(--ink),.02em .02em 0 var(--ink),.03em .03em 0 var(--ink),.04em .04em 0 var(--ink),
+    .05em .05em 0 var(--ink),.06em .06em 0 var(--ink),.07em .07em 0 var(--ink),.08em .08em 0 var(--ink),
+    .09em .09em 0 var(--ink),.10em .10em 0 var(--ink),.12em .12em 0 rgba(224,43,32,.92)}
+.t3d.red{color:var(--red)}
+.t3d.cream{color:var(--cream)}
+.t3d.teal{color:#2fd0b0}
+.t3d.ink{color:var(--ink);text-shadow:
+    .01em .01em 0 var(--red),.02em .02em 0 var(--red),.03em .03em 0 var(--red),.04em .04em 0 var(--red),
+    .05em .05em 0 var(--red),.06em .06em 0 var(--red),.07em .07em 0 var(--red),.08em .08em 0 var(--red),
+    .09em .09em 0 var(--red),.10em .10em 0 var(--red),.12em .12em 0 rgba(18,16,14,.35)}
+
+.cap{display:inline-block;background:var(--yellow);border:3px solid var(--ink);padding:4px 11px;
+  font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(9px,.85vw,13px);letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.cap.red{background:var(--red);color:#fff}
+.cap.ink{background:var(--ink);color:var(--yellow)}
+.cap.teal{background:#2fd0b0;color:var(--ink)}
+
+.bubble{position:relative;background:#fff;border:4px solid var(--ink);border-radius:20px;
+  padding:12px 18px;font-family:"Bangers",cursive;font-size:clamp(14px,1.35vw,22px);line-height:1.12;
+  letter-spacing:.02em;color:var(--ink);box-shadow:6px 6px 0 var(--ink);max-width:min(34vw,320px)}
+.bubble::after{content:"";position:absolute;left:30px;bottom:-20px;width:0;height:0;
+  border:11px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.bubble::before{content:"";position:absolute;left:34px;bottom:-13px;width:0;height:0;z-index:1;
+  border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+
+/* ================= HUD ================= */
+.hud{position:fixed;left:0;right:0;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:9px clamp(12px,2vw,26px);pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,7,6,.92),rgba(8,7,6,0))}
+.hud .brand{font-family:"Anton",Impact,sans-serif;font-size:clamp(12px,1.1vw,17px);letter-spacing:.14em;
+  color:var(--paper);pointer-events:auto;cursor:pointer;text-shadow:2px 2px 0 #000}
+.hud .brand b{color:var(--yellow)}
+.hud .mid{font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(8px,.75vw,11px);letter-spacing:.22em;
+  color:rgba(243,233,210,.72);text-transform:uppercase}
+.hud .count{font-family:"Anton",Impact,sans-serif;font-size:clamp(12px,1.1vw,17px);color:var(--paper);letter-spacing:.08em}
+.hud .count i{font-style:normal;color:var(--yellow)}
+.prog{position:fixed;left:0;top:0;height:4px;background:var(--red);z-index:101;width:0;box-shadow:0 0 0 1px #000}
+
+/* ================= COVER ================= */
+.cover .sheet{padding:clamp(22px,3.2vw,58px)}
+.masthead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.masthead .issue{font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(8px,.8vw,12px);letter-spacing:.2em;
+  background:var(--ink);color:var(--yellow);padding:5px 10px;border:2px solid rgba(255,248,231,.35)}
+.masthead .price{font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(8px,.8vw,12px);letter-spacing:.16em;
+  border:3px solid var(--cream);padding:3px 9px;color:var(--cream)}
+.cover h1{font-size:clamp(3.1rem,10.6vw,10.6rem);margin:clamp(6px,1vw,14px) 0 0}
+.cover h1 span{display:block}
+.cover h1 .l2{font-size:.6em;color:var(--red);margin-top:.05em}
+.kicker{font-family:"Bangers",cursive;font-size:clamp(16px,2.1vw,34px);letter-spacing:.05em;color:var(--cream);
+  transform:rotate(-1.4deg);transform-origin:0 50%;margin-top:clamp(4px,.7vw,10px);
+  text-shadow:2px 2px 0 #000}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:clamp(8px,1.1vw,16px);max-width:min(62vw,760px)}
+.tag{font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(8px,.82vw,13px);letter-spacing:.04em;
+  background:var(--ink);color:var(--paper);padding:6px 11px;border:3px solid var(--cream);
+  box-shadow:4px 4px 0 var(--red);text-transform:uppercase;white-space:nowrap}
+.tag:nth-child(2n){box-shadow:4px 4px 0 #2fd0b0}
+.tag:nth-child(3n){box-shadow:4px 4px 0 var(--yellow)}
+.cover-foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.scrollcue{display:flex;align-items:center;gap:9px;font-family:"Archivo Black",Impact,sans-serif;
+  font-size:clamp(8px,.8vw,11px);letter-spacing:.2em;text-transform:uppercase;
+  background:var(--ink);color:var(--yellow);padding:8px 15px;border:3px solid var(--cream)}
+.scrollcue i{display:block;width:0;height:0;border:6px solid transparent;border-top-color:var(--yellow);animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+
+/* entrance */
+@keyframes rise{from{opacity:0;transform:translateY(26px) rotate(-1.5deg)}to{opacity:1;transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cover h1 span{animation:rise .85s cubic-bezier(.2,.85,.2,1) both}
+.cover h1 .l2{animation-delay:.12s}
+.cover .kicker{animation:fadeup .7s .3s both}
+.cover .tag{animation:fadeup .6s both}
+.cover .tag:nth-child(1){animation-delay:.38s}
+.cover .tag:nth-child(2){animation-delay:.44s}
+.cover .tag:nth-child(3){animation-delay:.5s}
+.cover .tag:nth-child(4){animation-delay:.56s}
+.cover .tag:nth-child(5){animation-delay:.62s}
+.cover .bubble{animation:fadeup .7s .7s both}
+.cover .scrollcue{animation:fadeup .7s .85s both}
+
+/* ================= page head ================= */
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:clamp(8px,1.1vw,16px)}
+.phead h2{font-size:clamp(2rem,5.2vw,5.2rem)}
+.phead .sub{font-family:"Bangers",cursive;font-size:clamp(14px,1.5vw,24px);color:var(--yellow);letter-spacing:.04em;
+  text-shadow:2px 2px 0 #000}
+.phead.center{justify-content:center;text-align:center;flex-direction:column;align-items:center;gap:4px}
+
+/* ================= ORIGIN ================= */
+.origin-grid{flex:1;display:grid;grid-template-columns:minmax(0,.46fr) 1fr;gap:clamp(10px,1.6vw,22px);min-height:0}
+.origin-left{display:flex;flex-direction:column;gap:clamp(8px,1vw,14px);min-height:0;justify-content:center}
+.origin-left .panel{background:rgba(13,11,10,.82);border:4px solid var(--cream);padding:clamp(12px,1.4vw,20px);
+  box-shadow:8px 8px 0 rgba(0,0,0,.55);display:flex;flex-direction:column;gap:9px}
+.origin-left p{font-size:clamp(11px,1vw,15px);line-height:1.5;font-weight:500;color:var(--paper)}
+.origin-left p b{background:var(--yellow);color:var(--ink);padding:0 3px}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stat{border:3px solid var(--cream);background:rgba(13,11,10,.82);padding:7px 8px;text-align:center;box-shadow:5px 5px 0 rgba(0,0,0,.5)}
+.stat b{display:block;font-family:"Anton",Impact,sans-serif;font-size:clamp(16px,2.1vw,34px);line-height:1;color:var(--yellow)}
+.stat span{font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(6px,.62vw,9px);letter-spacing:.12em;
+  text-transform:uppercase;color:var(--paper)}
+
+/* ================= ROLES ================= */
+.roles-grid{margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,.8vw,12px)}
+.role{position:relative;display:flex;flex-direction:column;gap:5px;padding:clamp(9px,1vw,15px);
+  background:rgba(13,11,10,.84);border:3px solid var(--cream);border-top:5px solid var(--yellow);
+  box-shadow:6px 6px 0 rgba(0,0,0,.55);overflow:hidden}
+.role:nth-child(2){border-top-color:#2fd0b0}
+.role:nth-child(3){border-top-color:var(--red)}
+.role:nth-child(4){border-top-color:#7f9bff}
+.role:nth-child(5){border-top-color:#ff9d5c}
+.role .no{font-family:"Anton",Impact,sans-serif;font-size:clamp(20px,2.6vw,44px);line-height:.8;color:var(--yellow);opacity:.9}
+.role h3{font-family:"Anton",Impact,sans-serif;font-size:clamp(13px,1.5vw,24px);line-height:.95;letter-spacing:-.01em;color:var(--cream)}
+.role p{font-size:clamp(9px,.78vw,12px);line-height:1.38;color:rgba(243,233,210,.82);font-weight:500}
+
+/* ================= WORK (light page) ================= */
+.work-bottom{margin-top:auto;display:flex;flex-direction:column;gap:clamp(7px,.9vw,12px)}
+.work-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:clamp(6px,.8vw,12px)}
+.work-grid .panel{background:rgba(13,11,10,.9);border:3px solid var(--ink);padding:clamp(9px,1vw,15px);
+  display:flex;flex-direction:column;gap:4px;box-shadow:6px 6px 0 rgba(18,16,14,.35);color:var(--paper)}
+.work-grid .big{background:var(--ink);border-color:var(--ink)}
+.work-grid h3{font-family:"Anton",Impact,sans-serif;font-size:clamp(14px,1.7vw,28px);line-height:.95;color:var(--cream)}
+.work-grid .big h3{font-size:clamp(20px,2.8vw,46px);color:var(--yellow)}
+.work-grid p{font-size:clamp(9px,.76vw,12px);line-height:1.36;color:rgba(243,233,210,.8)}
+.work-grid .tagline{font-family:"Bangers",cursive;font-size:clamp(11px,1.1vw,18px);color:#2fd0b0;letter-spacing:.03em}
+.logostrip{display:flex;gap:7px;flex-wrap:wrap}
+.logostrip .slot{flex:1 1 12%;min-width:12%;height:clamp(26px,2.9vw,44px);border:3px dashed rgba(18,16,14,.5);
+  display:grid;place-items:center;font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(6px,.62vw,9px);
+  letter-spacing:.1em;text-transform:uppercase;color:rgba(18,16,14,.65);text-align:center;padding:0 4px;
+  background:rgba(255,248,231,.55)}
+
+/* ================= SYSTEM ================= */
+.sys-right{margin-left:auto;width:min(46%,560px);display:flex;flex-direction:column;gap:clamp(8px,1vw,14px);
+  align-items:flex-start;padding-top:clamp(4px,1vw,14px)}
+.sys-right h2{font-size:clamp(2.2rem,5.6vw,5.6rem)}
+.sys-right p{font-size:clamp(11px,1vw,15px);line-height:1.5;color:var(--paper);font-weight:500;
+  background:rgba(13,11,10,.72);border-left:4px solid var(--yellow);padding:9px 12px}
+.minirow{display:flex;gap:7px;flex-wrap:wrap}
+.mini{border:3px solid var(--cream);background:rgba(13,11,10,.8);padding:6px 10px;box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+.mini b{display:block;font-family:"Anton",Impact,sans-serif;font-size:clamp(14px,1.6vw,24px);line-height:1;color:var(--yellow)}
+.mini span{font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(6px,.6vw,9px);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--paper)}
+
+/* ================= LAPTOP ================= */
+.laptop-page .sheet{align-items:center;justify-content:center;gap:clamp(8px,1vw,14px)}
+.laptop-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.laptop-wrap{position:relative;width:min(86vw,900px,calc((var(--vh) - 200px) * 1.72));display:flex;flex-direction:column;align-items:center;gap:clamp(6px,.8vw,12px)}
+.laptop{position:relative;width:100%;border:5px solid var(--ink);border-radius:12px 12px 5px 5px;background:#1a1a1a;
+  padding:clamp(7px,.9vw,14px);box-shadow:12px 12px 0 rgba(0,0,0,.6)}
+.laptop .cam{position:absolute;left:50%;top:5px;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#3a3a3a}
+.screen{position:relative;width:100%;aspect-ratio:16/9.4;overflow:hidden;background:#0b0d0c;border:3px solid #000}
+.screen .site{position:absolute;left:0;top:0;width:100%;height:auto;background:#0b0d0c;color:#fff;
+  font-family:"Space Grotesk",system-ui,sans-serif;will-change:transform}
+.screen .site .bar{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid rgba(255,255,255,.14);
+  position:sticky;top:0;background:rgba(11,13,12,.94);z-index:3}
+.screen .site .bar b{font-weight:800;letter-spacing:.16em;font-size:17px}
+.screen .site .bar span{font-size:12px;letter-spacing:.1em;opacity:.72;text-transform:uppercase}
+.screen .site .hero{padding:34px 28px 26px;background:linear-gradient(180deg,#0d3a29 0%,#0b0d0c 100%)}
+.screen .site .hero .co{font-size:11px;letter-spacing:.22em;opacity:.7;text-transform:uppercase}
+.screen .site .hero h1{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:78px;line-height:.92;letter-spacing:-.01em;margin:8px 0 10px}
+.screen .site .hero p{font-size:17px;line-height:1.4;max-width:74%;opacity:.9}
+.screen .site .eco{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:20px 28px}
+.screen .site .eco div{border:1px solid rgba(255,255,255,.16);padding:13px 15px;background:rgba(255,255,255,.03)}
+.screen .site .eco i{font-style:normal;font-size:10px;letter-spacing:.2em;opacity:.6}
+.screen .site .eco b{display:block;font-size:17px;margin:.5em 0 .35em;letter-spacing:.02em}
+.screen .site .eco span{font-size:12px;opacity:.7}
+.screen .site .sec{padding:24px 28px 8px}
+.screen .site .sec h2{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:36px;line-height:1;letter-spacing:-.01em}
+.screen .site .sec .sub{font-size:11px;letter-spacing:.2em;opacity:.6;text-transform:uppercase;margin-bottom:10px}
+.screen .site .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;padding:0 28px 20px}
+.screen .site .cards article{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);padding:13px 15px}
+.screen .site .cards em{font-style:normal;font-size:9px;letter-spacing:.18em;opacity:.6;text-transform:uppercase}
+.screen .site .cards h3{font-size:16px;line-height:1.2;margin:7px 0 9px;font-weight:700}
+.screen .site .cards p{font-size:11px;line-height:1.45;opacity:.78}
+.screen .site .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0 28px 20px}
+.screen .site .steps div{border-top:2px solid #cfeee0;padding-top:10px}
+.screen .site .steps b{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:24px;display:block}
+.screen .site .steps span{font-size:11px;opacity:.7}
+.screen .site .quote{padding:20px 28px 24px;border-top:1px solid rgba(255,255,255,.14)}
+.screen .site .quote blockquote{font-size:22px;line-height:1.3;font-weight:600;max-width:88%}
+.screen .site .quote cite{display:block;font-style:normal;font-size:11px;letter-spacing:.16em;opacity:.7;margin-top:10px}
+.screen .site .foot{padding:22px 28px 30px;background:#0d3a29}
+.screen .site .foot h2{font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:42px;line-height:1;letter-spacing:-.01em}
+.screen .site .foot .links{display:flex;gap:18px;margin-top:16px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.screen .site .logos{display:flex;gap:9px;padding:16px 28px 22px;flex-wrap:wrap}
+.screen .site .logos .slot{flex:1 1 13%;min-width:13%;aspect-ratio:2.4/1;border:1px dashed rgba(255,255,255,.34);
+  display:grid;place-items:center;font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;text-align:center;padding:4px}
+.laptop-base{width:110%;height:clamp(9px,1.2vw,18px);background:var(--ink);border-radius:0 0 10px 10px;
+  box-shadow:0 9px 0 rgba(0,0,0,.35)}
+.laptop-note{font-family:"Bangers",cursive;font-size:clamp(13px,1.4vw,21px);color:var(--cream);text-align:center;
+  text-shadow:2px 2px 0 #000}
+
+/* ================= STAY AKTIV ================= */
+.aktiv-left{width:min(48%,600px);display:flex;flex-direction:column;gap:clamp(8px,1vw,14px);justify-content:center;flex:1}
+.aktiv-left h2{font-size:clamp(2.2rem,5.8vw,5.8rem)}
+.aktiv-left p{font-size:clamp(11px,1vw,15px);line-height:1.5;color:var(--paper);font-weight:500;
+  background:rgba(13,11,10,.74);border-left:4px solid #2fd0b0;padding:9px 12px}
+.aktiv-left .bubble{margin-top:4px}
+
+/* ================= BACK COVER ================= */
+.back .sheet{align-items:center;justify-content:center;text-align:center;gap:clamp(10px,1.3vw,20px)}
+.back h2{font-size:clamp(2.1rem,7vw,7rem)}
+.back .links{display:flex;gap:clamp(7px,1vw,15px);flex-wrap:wrap;justify-content:center}
+.back .links a{font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(8px,.82vw,12px);letter-spacing:.1em;
+  text-transform:uppercase;text-decoration:none;color:var(--ink);border:3px solid var(--ink);padding:7px 13px;
+  background:var(--cream);box-shadow:4px 4px 0 var(--ink);transition:transform .18s,box-shadow .18s}
+.back .links a:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.back .end{font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(7px,.72vw,10px);letter-spacing:.3em;
+  text-transform:uppercase;color:rgba(243,233,210,.7)}
+
+/* ================= responsive ================= */
+@media (max-width:1100px){
+  .work-grid{grid-template-columns:1.4fr 1fr 1fr}
+  .work-grid .panel:nth-child(4),.work-grid .panel:nth-child(5){display:none}
+  .roles-grid{grid-template-columns:repeat(5,1fr)}
+  .role p{display:none}
+}
+@media (max-width:900px){
+  .hud .mid{display:none}
+  .cover h1{font-size:clamp(2.8rem,13vw,7rem)}
+  .tags{max-width:100%}
+  .origin-grid{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .origin-left{justify-content:flex-start}
+  .origin-left .panel{background:rgba(13,11,10,.86)}
+  .roles-grid{grid-template-columns:1fr;gap:5px}
+  .role{flex-direction:row;align-items:center;gap:10px;padding:7px 11px;border-top-width:3px;border-left:5px solid var(--yellow)}
+  .role:nth-child(2){border-left-color:#2fd0b0}
+  .role:nth-child(3){border-left-color:var(--red)}
+  .role:nth-child(4){border-left-color:#7f9bff}
+  .role:nth-child(5){border-left-color:#ff9d5c}
+  .role .no{font-size:clamp(16px,4vw,24px);opacity:.75}
+  .role h3{font-size:clamp(13px,3.4vw,18px)}
+  .work-grid{grid-template-columns:1fr 1fr}
+  .work-grid .big{grid-column:span 2}
+  .work-grid .panel:nth-child(4),.work-grid .panel:nth-child(5){display:flex}
+  .work-grid p{display:none}
+  .sys-right{width:100%;margin-left:0}
+  .aktiv-left{width:100%}
+  .laptop-wrap{width:94vw}
+  .screen .site .hero h1{font-size:40px}
+  .screen .site .hero p{font-size:13px;max-width:100%}
+  .screen .site .eco{grid-template-columns:1fr 1fr}
+  .screen .site .cards{grid-template-columns:1fr}
+  .screen .site .steps{grid-template-columns:1fr 1fr}
+  .screen .site .quote blockquote{font-size:16px}
+  .screen .site .foot h2{font-size:26px}
+  .screen .site .bar{gap:9px;padding:9px 13px}
+  .screen .site .bar b{font-size:13px}
+  .screen .site .bar span{font-size:9px}
+  .bubble{max-width:min(70vw,300px)}
+}
+@media (max-width:600px){
+  .sheet{padding:clamp(16px,5vw,26px)}
+  .cover h1{font-size:clamp(2.6rem,15vw,5rem)}
+  .phead h2{font-size:clamp(1.7rem,8vw,2.6rem)}
+  .phead .sub{font-size:clamp(12px,3.4vw,16px)}
+  .work-grid{grid-template-columns:1fr}
+  .work-grid .big{grid-column:auto}
+  .work-grid .panel:nth-child(4),.work-grid .panel:nth-child(5){display:none}
+  .logostrip .slot{flex:1 1 28%;min-width:28%}
+  .statrow{grid-template-columns:repeat(3,1fr)}
+  .cover-foot{gap:10px}
+  .scrollcue{font-size:7px;padding:6px 10px}
+  .bubble{font-size:13px;padding:9px 13px}
+  .back h2{font-size:clamp(1.9rem,10vw,3.4rem)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .page{transform:none!important;filter:none!important}
+  .page .bg{transform:scale(1.02)!important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog" id="prog"></div>
+<div class="hud">
+  <div class="brand" id="brand">REM <b>COMICS</b></div>
+  <div class="mid">CZA OF REM &nbsp;·&nbsp; THE FOUNDER ISSUE</div>
+  <div class="count"><i id="pnow">01</i> / <span id="ptot">08</span></div>
+</div>
+
+<div class="book" id="book">
+
+  <!-- ============ 01 COVER — THE MAN BEHIND THE SIGNAL ============ -->
+  <div class="wrap"><section class="page cover" id="p1" style="--bg:url(images/s3_man_behind_the_signal.webp);--pos:50% 6%">
+    <div class="bg"></div><div class="scrim"></div><div class="frame"></div>
+    <div class="sheet">
+      <div class="masthead">
+        <span class="issue">ISSUE #01</span>
+        <span class="price">2026 · LAGOS</span>
+        <span class="cap red">THE FOUNDER ISSUE</span>
+      </div>
+      <h1 class="t3d"><span>CZA</span><span class="l2">OF REM</span></h1>
+      <div class="kicker">music · code · AI · design</div>
+      <div class="tags">
+        <span class="tag">Music Executive</span>
+        <span class="tag">Full stack Developer</span>
+        <span class="tag">AI Engineer</span>
+        <span class="tag">Creative Director</span>
+        <span class="tag">Music Composer</span>
+      </div>
+      <div class="cover-foot">
+        <div class="bubble">I build the signal — then I turn it up.</div>
+        <div class="scrollcue">scroll to turn the page <i></i></div>
+      </div>
+    </div>
+    <div class="pnum">01</div>
+  </section></div>
+
+  <!-- ============ 02 ORIGIN — BEFORE THE SIGNAL ============ -->
+  <div class="wrap"><section class="page" id="p2" style="--bg:url(images/s1_before_the_signal.webp);--pos:50% 40%">
+    <div class="bg"></div><div class="scrim"></div><div class="frame"></div>
+    <div class="sheet">
+      <div class="phead">
+        <h2 class="t3d">THE ORIGIN</h2>
+        <div class="sub">chapter one — before the signal</div>
+      </div>
+      <div class="origin-grid">
+        <div class="origin-left">
+          <div class="panel">
+            <span class="cap">LAGOS, NIGERIA · 2026</span>
+            <p>I'm <b>CZA OF REM</b> — founder of <b>ROYAL EMPIRE MANAGEMENT</b> and <b>remRADAR</b>. I started in music marketing, pushing records into rooms that didn't know they were waiting for them.</p>
+            <p>Then I learned to build the rooms myself. Now I write the code, train the models, direct the visuals and score the sound — one operator, one signal chain.</p>
+          </div>
+          <div class="statrow">
+            <div class="stat"><b>5</b><span>disciplines</span></div>
+            <div class="stat"><b>1</b><span>signal chain</span></div>
+            <div class="stat"><b>∞</b><span>stayAKTiV</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pnum">02</div>
+  </section></div>
+
+  <!-- ============ 03 FIVE HATS — FIVE HATS, ONE HEAD ============ -->
+  <div class="wrap"><section class="page" id="p3" style="--bg:url(images/s4_five_hats.webp);--pos:50% 50%">
+    <div class="bg"></div><div class="scrim"></div><div class="frame"></div>
+    <div class="sheet">
+      <div class="phead center">
+        <h2 class="t3d">FIVE HATS, ONE HEAD</h2>
+        <div class="sub">the cast of characters</div>
+      </div>
+      <div class="roles-grid">
+        <div class="role"><div class="no">01</div><h3>MUSIC<br>EXECUTIVE</h3><p>Running ROYAL EMPIRE MANAGEMENT — deals, releases, artists, and the long game behind every record.</p></div>
+        <div class="role"><div class="no">02</div><h3>FULL STACK<br>DEVELOPER</h3><p>Front to back: interfaces, APIs, databases and the pipelines that ship them. remRADAR is built, not bought.</p></div>
+        <div class="role"><div class="no">03</div><h3>AI<br>ENGINEER</h3><p>Models, agents and automation wired into real workflows — RADARMe, RADARMatrix, remLiVEAiD.</p></div>
+        <div class="role"><div class="no">04</div><h3>CREATIVE<br>DIRECTOR</h3><p>Art direction, identity and campaign worlds — the look that makes a release feel like an event.</p></div>
+        <div class="role"><div class="no">05</div><h3>MUSIC<br>COMPOSER</h3><p>Scoring, arrangement and sound design — the score under the story, from hook to credits.</p></div>
+      </div>
+    </div>
+    <div class="pnum">03</div>
+  </section></div>
+
+  <!-- ============ 04 THE WORK — EVERYTHING CONNECTS ============ -->
+  <div class="wrap"><section class="page light" id="p4" style="--bg:url(images/s5_everything_connects.webp);--pos:50% 30%;--scrim:linear-gradient(180deg,rgba(255,248,231,.55) 0%,rgba(255,248,231,.05) 30%,rgba(8,7,6,.10) 55%,rgba(8,7,6,.86) 100%)">
+    <div class="bg"></div><div class="scrim"></div><div class="frame"></div>
+    <div class="sheet">
+      <div class="phead">
+        <h2 class="t3d ink">THE WORK</h2>
+        <div class="sub" style="color:var(--red);text-shadow:none">the houses of REM</div>
+      </div>
+      <div class="work-bottom">
+        <div class="work-grid">
+          <div class="panel big">
+            <span class="cap ink">01 · FLAGSHIP</span>
+            <h3>remRADAR</h3>
+            <div class="tagline">the music ecosystem</div>
+            <p>Articles, music, magazine and MOTHERLand — one RADAR for the people moving culture forward. Live at remradar.com.</p>
+          </div>
+          <div class="panel"><span class="cap">02</span><h3>RADARMusic</h3><p>Charts, editorial playlists, releases and the podcast.</p></div>
+          <div class="panel"><span class="cap">03</span><h3>MOTHERLand</h3><p>Stories and conversations centred on the women moving culture.</p></div>
+          <div class="panel"><span class="cap">04</span><h3>ROYAL EMPIRE</h3><p>Management, marketing and release strategy for artists.</p></div>
+          <div class="panel"><span class="cap">05</span><h3>RADARMe</h3><p>AI agents and automation for the music business.</p></div>
+        </div>
+        <div class="logostrip" aria-label="Project logos — placeholders">
+          <span class="slot" data-logo-slot="remradar">remRADAR</span>
+          <span class="slot" data-logo-slot="stayaktiv">stayAKTiV</span>
+          <span class="slot" data-logo-slot="xcape">XCAPE</span>
+          <span class="slot" data-logo-slot="xcapeplan">XCAPE PLAN</span>
+          <span class="slot" data-logo-slot="liveaid">LiVE AiD</span>
+          <span class="slot" data-logo-slot="rem">REM</span>
+        </div>
+      </div>
+    </div>
+    <div class="pnum">04</div>
+  </section></div>
+
+  <!-- ============ 05 THE SYSTEM — ENTER THE SYSTEM ============ -->
+  <div class="wrap"><section class="page" id="p5" style="--bg:url(images/s2_enter_the_system.webp);--pos:50% 50%;--scrim:linear-gradient(180deg,rgba(8,7,6,.80) 0%,rgba(8,7,6,.20) 40%,rgba(8,7,6,.15) 62%,rgba(8,7,6,.88) 100%)">
+    <div class="bg"></div><div class="scrim"></div><div class="frame"></div>
+    <div class="sheet">
+      <div class="sys-right">
+        <span class="cap teal">02 · THE SYSTEM</span>
+        <h2 class="t3d teal">THE<br>SYSTEM</h2>
+        <p>Every release is a machine: the site, the data, the agents, the campaign. I design the whole stack — then I run it.</p>
+        <div class="minirow">
+          <div class="mini"><b>AI</b><span>agents</span></div>
+          <div class="mini"><b>WEB</b><span>full stack</span></div>
+          <div class="mini"><b>DATA</b><span>radar</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="pnum">05</div>
+  </section></div>
+
+  <!-- ============ 06 THE LAPTOP — BUILT IN PUBLIC ============ -->
+  <div class="wrap"><section class="page laptop-page" id="p6" style="--bg:url(images/s6_built_in_public.webp);--pos:50% 40%;--scrim:linear-gradient(180deg,rgba(8,7,6,.90) 0%,rgba(8,7,6,.72) 50%,rgba(8,7,6,.92) 100%)">
+    <div class="bg"></div><div class="scrim"></div><div class="frame"></div>
+    <div class="sheet">
+      <div class="laptop-head">
+        <span class="cap">03 · BUILT IN PUBLIC</span>
+        <span class="cap ink">remradar.com</span>
+      </div>
+      <div class="laptop-wrap">
+        <div class="laptop">
+          <span class="cam"></span>
+          <div class="screen" id="screen">
+            <div class="site" id="site">
+              <div class="bar"><b>RADARCharts</b><span>by REM</span><span>Articles</span><span>Music</span><span>Magazine</span><span>MOTHERLand</span></div>
+              <div class="hero">
+                <div class="co">14.7167°N / 17.4677°W &nbsp;·&nbsp; (02) AKT!V</div>
+                <h1>ONTHERADAR</h1>
+                <p>A music ecosystem for artists, releases, stories, and the people moving culture forward.</p>
+              </div>
+              <div class="eco">
+                <div><i>01</i><b>ARTICLES</b><span>Editorial Stories</span></div>
+                <div><i>02</i><b>MUSIC</b><span>Music #OnTheRADAR</span></div>
+                <div><i>03</i><b>MAGAZINE</b><span>Talk To Us Interviews</span></div>
+                <div><i>04</i><b>MOTHERLand</b><span>The Music To Her</span></div>
+              </div>
+              <div class="sec">
+                <div class="sub">RADARArticles &nbsp;/&nbsp; 01–04 &nbsp; 2026</div>
+                <h2>THE EDITORIAL</h2>
+              </div>
+              <div class="cards">
+                <article><em>01 2026 / RADARArticles</em><h3>Lagos In Paris Return with “Don’t,” a Celebration of Freedom on the Dancefloor</h3><p>The West African collective return with a heady Afro-electronic single built for the dancefloor — and a message about a woman’s freedom to dance on her own terms.</p></article>
+                <article><em>02 2026 / RADARArticles</em><h3>1DOUBLE !! Finds Joy in Life’s Uncertainties on “La Vida”</h3><p>Nigerian rapper 1DOUBLE !! pairs introspective storytelling and familiar Nigerian expressions with an easygoing reminder to find joy amid life’s uncertainty.</p></article>
+                <article><em>03 2026 / RADARArticles</em><h3>David Acekeyz Steps Into His Own Spotlight with 17-Track Debut Album The Journey</h3><p>Nigerian producer and recording artist David Acekeyz brings years of behind-the-scenes experience into the foreground with The Journey.</p></article>
+                <article><em>04 2026 / Discovery Spot</em><h3>Eze: A New Name, A Deeper Connection, and a Return to Music</h3><p>Formerly known as Vuga Kvngz, Eze is embracing his birth name and a renewed creative direction shaped by heritage, reflection and personal growth.</p></article>
+                <article><em>RADARMusic</em><h3>The charts, editorial playlists, releases, and the podcast.</h3><p>Top 10 Charts, editorial playlists and the RADARMusic podcast — all on one RADAR.</p></article>
+                <article><em>MOTHERLand / Music To Her</em><h3>Stories, artists, and conversations centered on the women moving culture forward.</h3><p>RHIA BELLO invites everyone to celebrate, connect and “Drink Up” — a dancefloor record built on community and fearless energy.</p></article>
+              </div>
+              <div class="sec">
+                <div class="sub">(03) How we work &nbsp;·&nbsp; The process</div>
+                <h2>IDEA. PLAN. PROJECT. AKTiV.</h2>
+              </div>
+              <div class="steps">
+                <div><b>01</b><span>IDEA.</span></div>
+                <div><b>02</b><span>PLAN.</span></div>
+                <div><b>03</b><span>PROJECT.</span></div>
+                <div><b>04</b><span>AKTiV.</span></div>
+              </div>
+              <div class="quote">
+                <div class="sub">(04) Proof &nbsp;·&nbsp; In the ecosystem</div>
+                <blockquote>“The Mission is to protect The Music, Artists, Queens, Fans &amp; Brands always and stayAKTiV, That’s the RADAR Way.”</blockquote>
+                <cite>→ CZA OF REM. Founder, REM</cite>
+              </div>
+              <div class="sec">
+                <div class="sub">(05) Start &nbsp;·&nbsp; Put it on the RADAR</div>
+                <h2>THE HOUSES</h2>
+              </div>
+              <div class="logos">
+                <span class="slot" data-logo-slot="remradar">remRADAR</span>
+                <span class="slot" data-logo-slot="stayaktiv">stayAKTiV</span>
+                <span class="slot" data-logo-slot="xcape">XCAPE</span>
+                <span class="slot" data-logo-slot="xcapeplan">XCAPE PLAN</span>
+                <span class="slot" data-logo-slot="liveaid">LiVE AiD</span>
+                <span class="slot" data-logo-slot="rem">REM</span>
+              </div>
+              <div class="foot">
+                <h2>REMEMBER, stayAKTiVALWAYS.</h2>
+                <div class="links"><span>Instagram channel</span><span>Facebook</span><span>Discord</span><span>remradar.com</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="laptop-base"></div>
+        <div class="laptop-note">remradar.com — live on the screen, scrolling itself</div>
+      </div>
+    </div>
+    <div class="pnum">06</div>
+  </section></div>
+
+  <!-- ============ 07 STAY AKTIV ============ -->
+  <div class="wrap"><section class="page" id="p7" style="--bg:url(images/s7_stay_aktiv.webp);--pos:50% 45%;--scrim:linear-gradient(180deg,rgba(8,7,6,.86) 0%,rgba(8,7,6,.28) 38%,rgba(8,7,6,.18) 60%,rgba(8,7,6,.88) 100%)">
+    <div class="bg"></div><div class="scrim"></div><div class="frame"></div>
+    <div class="sheet">
+      <div class="aktiv-left">
+        <span class="cap">04 · THE CODE</span>
+        <h2 class="t3d">STAY<br>AKTiV</h2>
+        <p>Protect the music, the artists, the fans and the brands — and stay AKTiV. That's the RADAR way.</p>
+        <div class="bubble">Every record is a system. Every system needs a story.</div>
+      </div>
+    </div>
+    <div class="pnum">07</div>
+  </section></div>
+
+  <!-- ============ 08 BACK COVER — CLOSING IMAGE ============ -->
+  <div class="wrap"><section class="page back" id="p8" style="--bg:url(images/s8_closing.webp);--pos:50% 50%;--scrim:linear-gradient(180deg,rgba(8,7,6,.80) 0%,rgba(8,7,6,.30) 40%,rgba(8,7,6,.25) 62%,rgba(8,7,6,.90) 100%)">
+    <div class="bg"></div><div class="scrim"></div><div class="frame"></div>
+    <div class="sheet">
+      <span class="cap red">END OF ISSUE #01</span>
+      <h2 class="t3d">REMEMBER,<br>stayAKTiV<br>ALWAYS.</h2>
+      <div class="links">
+        <a href="https://remradar.com" target="_blank" rel="noopener">remradar.com</a>
+        <a href="#p1">back to cover</a>
+        <a href="https://github.com/stayAKTiV" target="_blank" rel="noopener">github</a>
+        <a href="https://www.linkedin.com" target="_blank" rel="noopener">linkedin</a>
+      </div>
+      <div class="end">CZA OF REM · ROYAL EMPIRE MANAGEMENT · remRADAR</div>
+    </div>
+    <div class="pnum">08</div>
+  </section></div>
+
+</div>
+
+<script>
+(function(){
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pages = [].slice.call(document.querySelectorAll('.page'));
+  var wraps = [].slice.call(document.querySelectorAll('.wrap'));
+  var total = pages.length;
+  document.getElementById('ptot').textContent = String(total).padStart(2,'0');
+
+  function setVH(){ document.documentElement.style.setProperty('--vh', innerHeight + 'px'); }
+  setVH(); addEventListener('resize', setVH);
+
+  /* page-turn: each page recedes as the next slides over it, with a slow scene push */
+  var ticking = false;
+  function turn(){
+    ticking = false;
+    var vh = innerHeight;
+    for (var i = 0; i < wraps.length; i++){
+      var r = wraps[i].getBoundingClientRect();
+      var p = pages[i];
+      if (RM){ p.style.transform = ''; p.style.filter = ''; continue; }
+      if (r.top > 0){
+        var q = Math.min(1, r.top / vh);
+        p.style.transform = 'rotateY(' + (8 * q) + 'deg) translateX(' + (2.5 * q) + '%) scale(' + (1 - 0.02 * q) + ')';
+        p.style.filter = 'brightness(' + (1 - 0.20 * q) + ')';
+        p.style.setProperty('--k', (1.06 + 0.05 * q).toFixed(3));
+      } else {
+        var t = Math.min(1, -r.top / vh);
+        p.style.transform = 'rotateY(' + (-6 * t) + 'deg) translateX(' + (-2 * t) + '%) scale(' + (1 - 0.05 * t) + ')';
+        p.style.filter = 'brightness(' + (1 - 0.40 * t) + ')';
+        p.style.setProperty('--k', (1.06 + 0.05 * t).toFixed(3));
+      }
+    }
+    var sc = scrollY, max = document.documentElement.scrollHeight - vh;
+    document.getElementById('prog').style.width = (max > 0 ? (sc / max) * 100 : 0) + '%';
+    var cur = Math.min(total, Math.max(1, Math.round(sc / vh) + 1));
+    document.getElementById('pnow').textContent = String(cur).padStart(2,'0');
+  }
+  addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(turn); } }, {passive:true});
+  addEventListener('resize', turn);
+  turn();
+
+  /* laptop screen: remradar.com replica auto-scrolls while its page is on screen */
+  var site = document.getElementById('site');
+  var screen = document.getElementById('screen');
+  var on = false, raf = 0, y = 0;
+  function tick(){
+    if (!on) return;
+    var max = Math.max(0, site.offsetHeight - screen.clientHeight);
+    y += 0.6;
+    if (y > max + 80) y = 0;
+    site.style.transform = 'translateY(' + (-Math.min(y, max)) + 'px)';
+    raf = requestAnimationFrame(tick);
+  }
+  function start(){ if (RM) return; on = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+  function stop(){ on = false; cancelAnimationFrame(raf); }
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){ e.isIntersecting ? start() : stop(); });
+    }, {threshold: 0.35}).observe(document.getElementById('p6'));
+  } else { start(); }
+
+  /* brand click → back to cover */
+  document.getElementById('brand').addEventListener('click', function(){
+    document.getElementById('p1').scrollIntoView({behavior: RM ? 'auto' : 'smooth'});
+  });
+})();
+</script>
+</body>
+</html>
